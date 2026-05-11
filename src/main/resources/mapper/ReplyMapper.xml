@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.ReplyMapper">
+
+    <resultMap id="ReplyResultMap" type="com.demo.entity.Reply">
+        <id property="replyId" column="reply_id"/>
+        <result property="replyContent" column="reply_content"/>
+        <result property="replyCreateTime" column="reply_create_time"/>
+        <result property="userName" column="user_name"/>
+        <result property="tieId" column="tie_id"/>
+        <result property="parentReplyId" column="parent_reply_id"/>
+        <result property="likeCount" column="like_count"/>
+    </resultMap>
+
+    <!-- 查询帖子的回复列表 -->
+    <select id="listRepliesByTieId" resultMap="ReplyResultMap">
+        SELECT 
+            r.reply_id,
+            r.reply_content,
+            r.reply_create_time,
+            r.user_name,
+            r.tie_id,
+            r.parent_reply_id,
+            COALESCE(l.like_count, 0) AS like_count
+        FROM reply r
+        LEFT JOIN (
+            SELECT reply_id, COUNT(*) AS like_count
+            FROM reply_like
+            GROUP BY reply_id
+        ) l ON r.reply_id = l.reply_id
+        WHERE r.tie_id = #{tieId}
+        ORDER BY r.reply_create_time ASC
+    </select>
+
+    <!-- 创建回复 -->
+    <insert id="createReply" parameterType="com.demo.entity.Reply" useGeneratedKeys="true" keyProperty="replyId">
+        INSERT INTO reply (reply_content, user_name, tie_id, parent_reply_id)
+        VALUES (#{replyContent}, #{userName}, #{tieId}, #{parentReplyId})
+    </insert>
+
+    <!-- 删除回复（限本人） -->
+    <delete id="deleteReply">
+        DELETE FROM reply
+        WHERE reply_id = #{replyId} AND user_name = #{userName}
+    </delete>
+
+    <!-- 管理员删除回复（不限用户） -->
+    <delete id="deleteByReplyId">
+        DELETE FROM reply WHERE reply_id = #{replyId}
+    </delete>
+
+    <!-- 更新回复点赞数（通过关联表统计，此方法保留以备后用） -->
+    <update id="updateLikeCount">
+        UPDATE reply SET like_count = #{likeCount} WHERE reply_id = #{replyId}
+    </update>
+
+    <!-- 统计回复总数 -->
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM reply
+    </select>
+
+    <!-- 删除帖子的所有回复 -->
+    <delete id="deleteByPostId">
+        DELETE FROM reply WHERE tie_id = #{postId}
+    </delete>
+
+    <!-- 统计用户回复数 -->
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM reply WHERE user_name = #{userName}
+    </select>
+
+</mapper>

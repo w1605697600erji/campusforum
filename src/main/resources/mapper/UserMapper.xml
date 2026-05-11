@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="com.demo.entity.User">
+        <id property="userName" column="user_name"/>
+        <result property="userPassword" column="user_password"/>
+        <result property="userRegisterTime" column="user_register_time"/>
+        <result property="userEmail" column="user_email"/>
+        <result property="userGender" column="user_gender"/>
+        <result property="userBio" column="user_bio"/>
+        <result property="role" column="role"/>
+        <result property="status" column="status"/>
+        <result property="continuousCheckinDays" column="continuous_checkin_days"/>
+        <result property="lastCheckinDate" column="last_checkin_date"/>
+        <result property="userPromptJson" column="user_prompt_json"/>
+        <result property="lastPromptUpdateTime" column="last_prompt_update_time"/>
+        <result property="points" column="points"/>
+        <result property="level" column="level"/>
+    </resultMap>
+
+    <select id="findByUserName" resultMap="UserResultMap">
+        SELECT * FROM user WHERE user_name = #{userName}
+    </select>
+
+    <insert id="insert" parameterType="com.demo.entity.User">
+        INSERT INTO user (user_name, user_password, user_email, user_gender, role, user_register_time)
+        VALUES (#{userName}, #{userPassword}, #{userEmail}, #{userGender}, #{role}, NOW())
+    </insert>
+
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM user WHERE user_name = #{userName}
+    </select>
+
+    <update id="updatePassword">
+        UPDATE user SET user_password = #{password} WHERE user_name = #{userName}
+    </update>
+
+    <select id="findAll" resultMap="UserResultMap">
+        SELECT * FROM user ORDER BY user_register_time DESC
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM user
+    </select>
+
+    <update id="updateStatus">
+        UPDATE user SET status = #{status} WHERE user_name = #{userName}
+    </update>
+
+    <delete id="deleteByUserName">
+        DELETE FROM user WHERE user_name = #{userName}
+    </delete>
+
+    <update id="updateProfile">
+        UPDATE user
+        <set>
+            <if test="userEmail != null">user_email = #{userEmail},</if>
+            <if test="userGender != null">user_gender = #{userGender},</if>
+            <if test="userBio != null">user_bio = #{userBio},</if>
+        </set>
+        WHERE user_name = #{userName}
+    </update>
+
+    <update id="updatePoints">
+        UPDATE user SET points = #{points} WHERE user_name = #{userName}
+    </update>
+
+    <update id="updateLevel">
+        UPDATE user SET level = #{level} WHERE user_name = #{userName}
+    </update>
+
+    <update id="updateCheckin">
+        UPDATE user SET continuous_checkin_days = #{continuousDays},
+                        last_checkin_date = #{lastCheckinDate}
+        WHERE user_name = #{userName}
+    </update>
+
+</mapper>

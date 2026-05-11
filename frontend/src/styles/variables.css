@@ -1,0 +1,274 @@
+/* CSS 变量 - 双主题设计系统 */
+/* 浅色模式（默认）：白蓝小清新 */
+:root {
+  /* 主色调 - 清新蓝 */
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-primary-light: rgba(37, 99, 235, 0.08);
+  --color-primary-hover: #3b82f6;
+  --color-primary-glow: rgba(37, 99, 235, 0.18);
+  --color-on-primary: #ffffff;
+
+  /* 强调色 - 活力橙 */
+  --color-accent: #f97316;
+  --color-accent-light: rgba(249, 115, 22, 0.08);
+
+  /* 分类色 - 清新柔和 */
+  --color-rose: #ec6b86;
+  --color-amber: #d4943d;
+  --color-blue: #2e9aca;
+  --color-jade: #34a77a;
+  --color-purple: #8b5cf6;
+
+  /* 功能色 */
+  --color-success: #34a77a;
+  --color-warning: #d4943d;
+  --color-danger: #ef4444;
+  --color-danger-light: rgba(239, 68, 68, 0.08);
+  --color-info: #2e9aca;
+
+  /* 表面层级 - 蓝调白底 */
+  --color-canvas: #f8fafc;
+  --color-canvas-rgb: 248, 250, 252;
+  --color-surface-1: #ffffff;
+  --color-surface-2: #f1f5f9;
+  --color-surface-3: #e2e8f0;
+  --color-surface-4: #cbd5e1;
+
+  /* 中性色 */
+  --color-text-primary: #0f172a;
+  --color-text-secondary: #475569;
+  --color-text-muted: #64748b;
+  --color-text-placeholder: #94a3b8;
+  --color-border: #e2e8f0;
+  --color-border-light: #f1f5f9;
+  --color-border-strong: #cbd5e1;
+  --color-bg: var(--color-canvas);
+  --color-bg-card: var(--color-surface-1);
+  --color-bg-hover: var(--color-surface-2);
+  --color-bg-active: var(--color-surface-3);
+  --color-bg-elevated: var(--color-surface-1);
+
+  /* 阴影 - 蓝调柔光 */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.07);
+  --shadow-lg: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-xl: 0 20px 60px rgba(15, 23, 42, 0.1);
+  --shadow-glow: 0 0 16px var(--color-primary-glow);
+
+  /* 圆角 */
+  --radius-xs: 6px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 14px;
+  --radius-xl: 18px;
+  --radius-2xl: 24px;
+  --radius-full: 9999px;
+
+  /* 字体 */
+  --font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-feature: "calt", "kern", "liga", "ss03";
+
+  /* 字号 */
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-base: 15px;
+  --text-md: 15px;
+  --text-lg: 17px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --text-4xl: 36px;
+  --text-5xl: 48px;
+
+  /* 字重 */
+  --font-light: 300;
+  --font-normal: 400;
+  --font-medium: 500;
+  --font-semibold: 600;
+  --font-bold: 700;
+  --font-extrabold: 800;
+
+  /* 间距 */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+  --space-2xl: 48px;
+  --space-3xl: 64px;
+
+  /* 组件间距 */
+  --gap-tab: 6px;
+  --gap-card: 12px;
+
+  /* 组件高度 */
+  --tab-height: 36px;
+
+  /* 动画 */
+  --transition-fast: 120ms ease;
+  --transition-base: 200ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-slow: 320ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-spring: 400ms cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--color-surface-1), 0 0 0 4px var(--color-primary);
+  --focus-ring-offset: 0 0 0 2px var(--color-primary);
+
+  /* Z-index 层级 */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 300;
+  --z-modal: 400;
+  --z-popover: 500;
+  --z-tooltip: 600;
+
+  /* 响应式断点 */
+  --breakpoint-mobile: 767px;
+  --breakpoint-tablet: 1023px;
+  --breakpoint-desktop: 1120px;
+
+  /* 内容宽度 */
+  --content-max-width: 1200px;
+  --content-narrow-width: 800px;
+  --sidebar-width: 300px;
+}
+
+/* 分类色变量 - 浅色模式 */
+:root {
+  --tag-rose-color: var(--color-rose);
+  --tag-rose-bg: rgba(236, 107, 134, 0.1);
+  --tag-amber-color: var(--color-amber);
+  --tag-amber-bg: rgba(212, 148, 61, 0.1);
+  --tag-blue-color: var(--color-blue);
+  --tag-blue-bg: rgba(46, 154, 202, 0.1);
+  --tag-jade-color: var(--color-jade);
+  --tag-jade-bg: rgba(52, 167, 122, 0.1);
+  --tag-purple-color: var(--color-purple);
+  --tag-purple-bg: rgba(139, 92, 246, 0.1);
+
+  /* 活动主题渐变 */
+  --event-career: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --event-coding: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --event-reading: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+  --event-music: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --event-default: linear-gradient(135deg, #e0c3fc 0%, #8ec5fc 100%);
+}
+
+/* ============================================
+   深色模式：电光靛蓝科技感
+   ============================================ */
+[data-theme="dark"] {
+  /* 主色调 - 蓝色系（与浅色模式色相一致） */
+  --color-primary: #60a5fa;
+  --color-primary-dark: #3b82f6;
+  --color-primary-light: rgba(96, 165, 250, 0.12);
+  --color-primary-hover: #93c5fd;
+  --color-primary-glow: rgba(96, 165, 250, 0.25);
+
+  /* 强调色 - 珊瑚橙 */
+  --color-accent: #f97316;
+  --color-accent-light: rgba(249, 115, 22, 0.12);
+
+  /* 分类色 - 暗底高饱和 */
+  --color-rose: #fb7185;
+  --color-amber: #fbbf24;
+  --color-blue: #38bdf8;
+  --color-jade: #34d399;
+  --color-purple: #a78bfa;
+
+  /* 功能色 */
+  --color-success: #34d399;
+  --color-warning: #fbbf24;
+  --color-danger: #f87171;
+  --color-danger-light: rgba(248, 113, 113, 0.12);
+  --color-info: #38bdf8;
+
+  /* 表面层级 - 暗色阶梯 */
+  --color-canvas: #09090b;
+  --color-canvas-rgb: 9, 9, 11;
+  --color-surface-1: #111113;
+  --color-surface-2: #18181b;
+  --color-surface-3: #1f1f23;
+  --color-surface-4: #27272a;
+
+  /* 中性色 */
+  --color-text-primary: #f4f4f5;
+  --color-text-secondary: #a1a1aa;
+  --color-text-muted: #a1a1aa;
+  --color-text-placeholder: #52525b;
+  --color-border: #27272a;
+  --color-border-light: #1f1f23;
+  --color-border-strong: #3f3f46;
+
+  /* 阴影 - 暗底用亮色微描边替代不可见阴影 */
+  --shadow-xs: 0 0 0 1px rgba(255, 255, 255, 0.05);
+  --shadow-sm: 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --shadow-md: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 4px 16px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 32px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 20px 60px rgba(0, 0, 0, 0.6);
+  --shadow-glow: 0 0 20px var(--color-primary-glow);
+
+  /* Focus ring */
+  --focus-ring: 0 0 0 2px var(--color-canvas), 0 0 0 4px var(--color-primary);
+}
+
+[data-theme="dark"] {
+  --tag-rose-color: var(--color-rose);
+  --tag-rose-bg: rgba(251, 113, 133, 0.12);
+  --tag-amber-color: var(--color-amber);
+  --tag-amber-bg: rgba(251, 191, 36, 0.12);
+  --tag-blue-color: var(--color-blue);
+  --tag-blue-bg: rgba(56, 189, 248, 0.12);
+  --tag-jade-color: var(--color-jade);
+  --tag-jade-bg: rgba(52, 211, 153, 0.12);
+  --tag-purple-color: var(--color-purple);
+  --tag-purple-bg: rgba(167, 139, 250, 0.12);
+}
+
+/* 全局基础样式 */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-family);
+  font-feature-settings: var(--font-feature);
+  color: var(--color-text-primary);
+  background: var(--color-canvas);
+  line-height: 1.6;
+  transition: background var(--transition-slow), color var(--transition-slow);
+}
+
+/* 选中文本样式 */
+::selection {
+  background: var(--color-primary-light);
+  color: var(--color-primary-dark);
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-4);
+  border-radius: var(--radius-full);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-muted);
+}

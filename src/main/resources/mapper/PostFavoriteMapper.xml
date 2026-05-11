@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.PostFavoriteMapper">
+
+    <!-- 收藏帖子 -->
+    <insert id="favoritePost">
+        INSERT INTO post_favorite (tie_id, user_name)
+        VALUES (#{tieId}, #{userName})
+    </insert>
+
+    <!-- 取消收藏 -->
+    <delete id="unfavoritePost">
+        DELETE FROM post_favorite WHERE tie_id = #{tieId} AND user_name = #{userName}
+    </delete>
+
+    <!-- 检查是否已收藏 -->
+    <select id="isFavorited" resultType="int">
+        SELECT COUNT(*) FROM post_favorite 
+        WHERE tie_id = #{tieId} AND user_name = #{userName}
+    </select>
+
+    <!-- 获取用户的收藏列表 -->
+    <select id="getUserFavorites" resultType="com.demo.entity.PostFavorite">
+        SELECT * FROM post_favorite 
+        WHERE user_name = #{userName}
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 统计帖子的收藏数 -->
+    <select id="countFavorites" resultType="int">
+        SELECT COUNT(*) FROM post_favorite WHERE tie_id = #{tieId}
+    </select>
+
+    <!-- 获取用户收藏的帖子列表 -->
+    <select id="getFavoritePosts" resultType="com.demo.entity.Post">
+        SELECT
+            t.tie_id AS postId,
+            t.tie_title AS postTitle,
+            t.tie_content AS postContent,
+            LEFT(t.tie_content, 100) AS postSummary,
+            t.tie_create_time AS createTime,
+            t.user_name AS userName,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS replyCount,
+            COALESCE(l.like_count, 0) AS likeCount,
+            COALESCE(v.view_count, 0) AS viewCount
+        FROM post_favorite pf
+        INNER JOIN tie t ON pf.tie_id = t.tie_id
+        LEFT JOIN (SELECT tie_id, COUNT(*) AS reply_count FROM reply GROUP BY tie_id) r ON t.tie_id = r.tie_id
+        LEFT JOIN (SELECT tie_id, COUNT(*) AS like_count FROM post_like GROUP BY tie_id) l ON t.tie_id = l.tie_id
+        LEFT JOIN (SELECT tie_id, COUNT(*) AS view_count FROM post_view GROUP BY tie_id) v ON t.tie_id = v.tie_id
+        WHERE pf.user_name = #{userName}
+        ORDER BY pf.create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计用户收藏数 -->
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM post_favorite WHERE user_name = #{userName}
+    </select>
+
+</mapper>

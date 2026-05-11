@@ -1,0 +1,365 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.PostMapper">
+
+    <resultMap id="PostResultMap" type="com.demo.entity.Post">
+        <id property="postId" column="tie_id"/>
+        <result property="postTitle" column="tie_title"/>
+        <result property="postContent" column="tie_content"/>
+        <result property="createTime" column="tie_create_time"/>
+        <result property="userName" column="user_name"/>
+        <result property="category" column="tie_type"/>
+        <result property="isAnonymous" column="is_anonymous"/>
+        <result property="isPinned" column="is_pinned"/>
+        <result property="isFeatured" column="is_featured"/>
+        <result property="tieImage" column="tie_image"/>
+    </resultMap>
+
+    <!-- 查询帖子列表（分页） -->
+    <select id="listPosts" resultMap="PostResultMap">
+        SELECT 
+            t.tie_id,
+            t.tie_title,
+            t.tie_content,
+            LEFT(t.tie_content, 100) AS post_summary,
+            t.tie_create_time,
+            t.user_name,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                WHEN 'treehole' THEN '树洞'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS reply_count,
+            COALESCE(l.like_count, 0) AS like_count,
+            COALESCE(v.view_count, 0) AS view_count,
+            t.is_anonymous,
+            t.is_pinned,
+            t.is_featured,
+            t.tie_image
+        FROM tie t
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS reply_count
+            FROM reply
+            GROUP BY tie_id
+        ) r ON t.tie_id = r.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS like_count
+            FROM post_like
+            GROUP BY tie_id
+        ) l ON t.tie_id = l.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS view_count
+            FROM post_view
+            GROUP BY tie_id
+        ) v ON t.tie_id = v.tie_id
+        <where>
+            <if test="category != null and category != ''">
+                AND CASE t.tie_type
+                    WHEN 'academic' THEN '学习'
+                    WHEN 'life' THEN '生活'
+                    WHEN 'tech' THEN '技术'
+                    WHEN 'secondhand' THEN '二手'
+                    WHEN 'treehole' THEN '树洞'
+                    ELSE '其他'
+                END = #{category}
+            </if>
+        </where>
+        ORDER BY t.is_pinned DESC, t.tie_create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 根据ID查询帖子 -->
+    <select id="getPostById" resultMap="PostResultMap">
+        SELECT
+            t.tie_id,
+            t.tie_title,
+            t.tie_content,
+            t.tie_create_time,
+            t.user_name,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                WHEN 'treehole' THEN '树洞'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS reply_count,
+            COALESCE(l.like_count, 0) AS like_count,
+            COALESCE(v.view_count, 0) AS view_count,
+            t.is_anonymous,
+            t.is_pinned,
+            t.is_featured,
+            t.tie_image
+        FROM tie t
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS reply_count FROM reply GROUP BY tie_id
+        ) r ON t.tie_id = r.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS like_count FROM post_like GROUP BY tie_id
+        ) l ON t.tie_id = l.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS view_count FROM post_view GROUP BY tie_id
+        ) v ON t.tie_id = v.tie_id
+        WHERE t.tie_id = #{postId}
+    </select>
+
+    <!-- 创建帖子 -->
+    <insert id="createPost" parameterType="com.demo.entity.Post" useGeneratedKeys="true" keyProperty="postId">
+        INSERT INTO tie (tie_title, tie_content, user_name, tie_type, is_anonymous, is_pinned, is_featured, tie_image)
+        VALUES (#{postTitle}, #{postContent}, #{userName},
+            CASE #{category}
+                WHEN '学习' THEN 'academic'
+                WHEN '生活' THEN 'life'
+                WHEN '技术' THEN 'tech'
+                WHEN '二手' THEN 'secondhand'
+                WHEN '树洞' THEN 'treehole'
+                ELSE 'other'
+            END,
+            #{isAnonymous}, #{isPinned}, #{isFeatured}, #{tieImage}
+        )
+    </insert>
+
+    <!-- 更新浏览量 -->
+    <update id="updateViewCount">
+        INSERT INTO post_view (tie_id, view_time)
+        VALUES (#{postId}, NOW())
+    </update>
+
+    <!-- 统计帖子总数 -->
+    <select id="countPosts" resultType="int">
+        SELECT COUNT(*) FROM tie t
+        <where>
+            <if test="category != null and category != ''">
+                AND CASE t.tie_type
+                    WHEN 'academic' THEN '学习'
+                    WHEN 'life' THEN '生活'
+                    WHEN 'tech' THEN '技术'
+                    WHEN 'secondhand' THEN '二手'
+                    WHEN 'treehole' THEN '树洞'
+                    ELSE '其他'
+                END = #{category}
+            </if>
+        </where>
+    </select>
+
+    <!-- 删除帖子 -->
+    <delete id="deletePost">
+        DELETE FROM tie WHERE tie_id = #{postId}
+    </delete>
+
+    <!-- 搜索帖子（按标题和内容） -->
+    <select id="searchPosts" resultMap="PostResultMap">
+        SELECT 
+            t.tie_id,
+            t.tie_title,
+            t.tie_content,
+            LEFT(t.tie_content, 100) AS post_summary,
+            t.tie_create_time,
+            t.user_name,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                WHEN 'treehole' THEN '树洞'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS reply_count,
+            COALESCE(l.like_count, 0) AS like_count,
+            COALESCE(v.view_count, 0) AS view_count,
+            t.is_anonymous,
+            t.is_pinned,
+            t.is_featured,
+            t.tie_image
+        FROM tie t
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS reply_count
+            FROM reply
+            GROUP BY tie_id
+        ) r ON t.tie_id = r.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS like_count
+            FROM post_like
+            GROUP BY tie_id
+        ) l ON t.tie_id = l.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS view_count
+            FROM post_view
+            GROUP BY tie_id
+        ) v ON t.tie_id = v.tie_id
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.tie_title LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.tie_content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="category != null and category != ''">
+                AND CASE t.tie_type
+                    WHEN 'academic' THEN '学习'
+                    WHEN 'life' THEN '生活'
+                    WHEN 'tech' THEN '技术'
+                    WHEN 'secondhand' THEN '二手'
+                    ELSE '其他'
+                END = #{category}
+            </if>
+        </where>
+        ORDER BY t.tie_create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计搜索结果总数 -->
+    <select id="countSearchResults" resultType="int">
+        SELECT COUNT(*) FROM tie t
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (t.tie_title LIKE CONCAT('%', #{keyword}, '%')
+                     OR t.tie_content LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="category != null and category != ''">
+                AND CASE t.tie_type
+                    WHEN 'academic' THEN '学习'
+                    WHEN 'life' THEN '生活'
+                    WHEN 'tech' THEN '技术'
+                    WHEN 'secondhand' THEN '二手'
+                    WHEN 'treehole' THEN '树洞'
+                    ELSE '其他'
+                END = #{category}
+            </if>
+        </where>
+    </select>
+
+    <!-- 统计今日帖子数 -->
+    <select id="countToday" resultType="int">
+        SELECT COUNT(*) FROM tie WHERE DATE(tie_create_time) = CURDATE()
+    </select>
+
+    <!-- 按用户名查询帖子 -->
+    <select id="listByUserName" resultMap="PostResultMap">
+        SELECT
+            t.tie_id,
+            t.tie_title,
+            t.tie_content,
+            LEFT(t.tie_content, 100) AS post_summary,
+            t.tie_create_time,
+            t.user_name,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                WHEN 'treehole' THEN '树洞'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS reply_count,
+            COALESCE(l.like_count, 0) AS like_count,
+            COALESCE(v.view_count, 0) AS view_count,
+            t.is_anonymous,
+            t.is_pinned,
+            t.is_featured,
+            t.tie_image
+        FROM tie t
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS reply_count FROM reply GROUP BY tie_id
+        ) r ON t.tie_id = r.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS like_count FROM post_like GROUP BY tie_id
+        ) l ON t.tie_id = l.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS view_count FROM post_view GROUP BY tie_id
+        ) v ON t.tie_id = v.tie_id
+        WHERE t.user_name = #{userName}
+        ORDER BY t.tie_create_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计用户帖子数 -->
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM tie WHERE user_name = #{userName}
+    </select>
+
+    <!-- 更新帖子 -->
+    <update id="updatePost" parameterType="com.demo.entity.Post">
+        UPDATE tie
+        <set>
+            <if test="postTitle != null">tie_title = #{postTitle},</if>
+            <if test="postContent != null">tie_content = #{postContent},</if>
+            <if test="category != null">
+                tie_type = CASE #{category}
+                    WHEN '学习' THEN 'academic'
+                    WHEN '生活' THEN 'life'
+                    WHEN '技术' THEN 'tech'
+                    WHEN '二手' THEN 'secondhand'
+                    WHEN '树洞' THEN 'treehole'
+                    ELSE 'other'
+                END,
+            </if>
+            <if test="isAnonymous != null">is_anonymous = #{isAnonymous},</if>
+            <if test="isPinned != null">is_pinned = #{isPinned},</if>
+            <if test="isFeatured != null">is_featured = #{isFeatured},</if>
+            <if test="tieImage != null">tie_image = #{tieImage},</if>
+        </set>
+        WHERE tie_id = #{postId}
+    </update>
+
+    <!-- 获取发帖最多的用户 -->
+    <select id="findTopPosters" resultType="java.util.Map">
+        SELECT user_name AS userName, COUNT(*) AS postCount
+        FROM tie
+        GROUP BY user_name
+        ORDER BY postCount DESC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 更新帖子置顶状态 -->
+    <update id="updatePinned">
+        UPDATE tie SET is_pinned = #{isPinned} WHERE tie_id = #{postId}
+    </update>
+
+    <!-- 更新帖子精选状态 -->
+    <update id="updateFeatured">
+        UPDATE tie SET is_featured = #{isFeatured} WHERE tie_id = #{postId}
+    </update>
+
+    <!-- 获取热门帖子（按热度排序：点赞 + 浏览 + 回复） -->
+    <select id="findHotPosts" resultMap="PostResultMap">
+        SELECT
+            t.tie_id,
+            t.tie_title,
+            t.tie_content,
+            t.tie_create_time,
+            t.user_name,
+            CASE t.tie_type
+                WHEN 'academic' THEN '学习'
+                WHEN 'life' THEN '生活'
+                WHEN 'tech' THEN '技术'
+                WHEN 'secondhand' THEN '二手'
+                WHEN 'treehole' THEN '树洞'
+                ELSE '其他'
+            END AS category,
+            COALESCE(r.reply_count, 0) AS reply_count,
+            COALESCE(l.like_count, 0) AS like_count,
+            COALESCE(v.view_count, 0) AS view_count,
+            t.is_anonymous,
+            t.is_pinned,
+            t.is_featured,
+            t.tie_image,
+            (COALESCE(l.like_count, 0) * 3 + COALESCE(v.view_count, 0) + COALESCE(r.reply_count, 0) * 5) AS hot_score
+        FROM tie t
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS reply_count FROM reply GROUP BY tie_id
+        ) r ON t.tie_id = r.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS like_count FROM post_like GROUP BY tie_id
+        ) l ON t.tie_id = l.tie_id
+        LEFT JOIN (
+            SELECT tie_id, COUNT(*) AS view_count FROM post_view GROUP BY tie_id
+        ) v ON t.tie_id = v.tie_id
+        WHERE t.tie_create_time >= DATE_SUB(NOW(), INTERVAL 7 DAY)
+        ORDER BY hot_score DESC, t.tie_create_time DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

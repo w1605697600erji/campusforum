@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.TreeHoleReplyMapper">
+
+    <resultMap id="TreeHoleReplyResultMap" type="com.demo.entity.TreeHoleReply">
+        <id property="replyId" column="reply_id"/>
+        <result property="content" column="content"/>
+        <result property="userName" column="user_name"/>
+        <result property="treeHoleId" column="tree_hole_id"/>
+        <result property="parentReplyId" column="parent_reply_id"/>
+        <result property="likeCount" column="like_count"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <select id="getById" resultMap="TreeHoleReplyResultMap">
+        SELECT reply_id, content, user_name, tree_hole_id, parent_reply_id, like_count, create_time
+        FROM tree_hole_reply
+        WHERE reply_id = #{replyId}
+    </select>
+
+    <select id="listByTreeHoleId" resultMap="TreeHoleReplyResultMap">
+        SELECT reply_id, content, user_name, tree_hole_id, parent_reply_id, like_count, create_time
+        FROM tree_hole_reply
+        WHERE tree_hole_id = #{treeHoleId}
+        ORDER BY create_time ASC
+    </select>
+
+    <insert id="create" parameterType="com.demo.entity.TreeHoleReply" useGeneratedKeys="true" keyProperty="replyId">
+        INSERT INTO tree_hole_reply (content, user_name, tree_hole_id, parent_reply_id)
+        VALUES (#{content}, #{userName}, #{treeHoleId}, #{parentReplyId})
+    </insert>
+
+    <delete id="delete">
+        DELETE FROM tree_hole_reply WHERE reply_id = #{replyId}
+    </delete>
+
+    <delete id="deleteByTreeHoleId">
+        DELETE FROM tree_hole_reply WHERE tree_hole_id = #{treeHoleId}
+    </delete>
+
+    <update id="updateLikeCount">
+        UPDATE tree_hole_reply SET like_count = #{likeCount} WHERE reply_id = #{replyId}
+    </update>
+
+</mapper>

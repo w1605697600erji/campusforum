@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.PostLikeMapper">
+
+    <!-- 点赞帖子 -->
+    <insert id="likePost">
+        INSERT INTO post_like (tie_id, user_name)
+        VALUES (#{tieId}, #{userName})
+    </insert>
+
+    <!-- 取消点赞 -->
+    <delete id="unlikePost">
+        DELETE FROM post_like 
+        WHERE tie_id = #{tieId} AND user_name = #{userName}
+    </delete>
+
+    <!-- 检查是否已点赞 -->
+    <select id="checkLiked" resultType="int">
+        SELECT COUNT(*) FROM post_like 
+        WHERE tie_id = #{tieId} AND user_name = #{userName}
+    </select>
+
+    <!-- 统计帖子点赞数 -->
+    <select id="countLikes" resultType="int">
+        SELECT COUNT(*) FROM post_like
+        WHERE tie_id = #{tieId}
+    </select>
+
+    <!-- 统计用户收到的点赞总数 -->
+    <select id="countLikesByUserName" resultType="int">
+        SELECT COUNT(*) FROM post_like pl
+        INNER JOIN tie t ON pl.tie_id = t.tie_id
+        WHERE t.user_name = #{userName}
+    </select>
+
+</mapper>

@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <!-- Background circle -->
+  <circle cx="200" cy="130" r="100" fill="#f0f2f8" opacity="0.5"/>
+  <!-- Empty box -->
+  <path d="M 140 100 L 200 70 L 260 100 L 260 170 L 200 200 L 140 170 Z" fill="#fff" stroke="#c5cae9" stroke-width="2"/>
+  <!-- Box top face -->
+  <path d="M 140 100 L 200 70 L 260 100 L 200 130 Z" fill="#e8eaf6" stroke="#c5cae9" stroke-width="2"/>
+  <!-- Box middle line -->
+  <line x1="200" y1="130" x2="200" y2="200" stroke="#c5cae9" stroke-width="2"/>
+  <!-- Box left side -->
+  <path d="M 140 100 L 140 170 L 200 200 L 200 130 Z" fill="#f5f5ff" stroke="#c5cae9" stroke-width="2"/>
+  <!-- Sparkles around box -->
+  <g fill="#667eea" opacity="0.5">
+    <polygon points="120,80 123,75 126,80 123,85" />
+    <polygon points="280,90 283,85 286,90 283,95" />
+    <polygon points="150,180 153,175 156,180 153,185" />
+    <polygon points="250,60 253,55 256,60 253,65" />
+  </g>
+  <!-- Small dots -->
+  <circle cx="110" cy="110" r="3" fill="#667eea" opacity="0.2"/>
+  <circle cx="290" cy="130" r="2" fill="#f093fb" opacity="0.3"/>
+  <circle cx="170" cy="55" r="2" fill="#4facfe" opacity="0.3"/>
+  <!-- Text below -->
+  <text x="200" y="240" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#9e9e9e">暂无数据</text>
+  <text x="200" y="265" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#bdbdbd">这里空空如也</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+  <defs>
+    <linearGradient id="emptyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#f8f9fe"/>
+      <stop offset="100%" style="stop-color:#e8ecf4"/>
+    </linearGradient>
+  </defs>
+  <!-- Background circle -->
+  <circle cx="200" cy="140" r="100" fill="#f0f2f8" opacity="0.5"/>
+  <!-- Document icon -->
+  <rect x="155" y="70" width="90" height="120" rx="8" fill="#fff" stroke="#c5cae9" stroke-width="2"/>
+  <!-- Document lines -->
+  <line x1="175" y1="100" x2="225" y2="100" stroke="#e0e0e0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="175" y1="115" x2="225" y2="115" stroke="#e0e0e0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="175" y1="130" x2="210" y2="130" stroke="#e0e0e0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="175" y1="145" x2="220" y2="145" stroke="#e0e0e0" stroke-width="3" stroke-linecap="round"/>
+  <line x1="175" y1="160" x2="200" y2="160" stroke="#e0e0e0" stroke-width="3" stroke-linecap="round"/>
+  <!-- Sad face on document -->
+  <circle cx="190" cy="108" r="2" fill="#bdbdbd"/>
+  <circle cx="210" cy="108" r="2" fill="#bdbdbd"/>
+  <path d="M 193 120 Q 200 115 207 120" fill="none" stroke="#bdbdbd" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Magnifying glass -->
+  <circle cx="260" cy="150" r="22" fill="none" stroke="#667eea" stroke-width="3"/>
+  <line x1="276" y1="166" x2="292" y2="182" stroke="#667eea" stroke-width="3" stroke-linecap="round"/>
+  <!-- Question mark in magnifier -->
+  <text x="253" y="158" font-family="Arial, sans-serif" font-size="20" fill="#667eea" font-weight="bold">?</text>
+  <!-- Text below -->
+  <text x="200" y="240" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" fill="#9e9e9e">暂无帖子</text>
+  <text x="200" y="265" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#bdbdbd">快去发布第一条动态吧</text>
+</svg>

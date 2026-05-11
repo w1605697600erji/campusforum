@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.FileMapper">
+
+    <resultMap id="UserFileResultMap" type="com.demo.entity.UserFile">
+        <id property="fileId" column="file_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="fileName" column="file_name"/>
+        <result property="filePath" column="file_path"/>
+        <result property="fileSize" column="file_size"/>
+        <result property="fileType" column="file_type"/>
+        <result property="uploadTime" column="upload_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.demo.entity.UserFile" useGeneratedKeys="true" keyProperty="fileId">
+        INSERT INTO user_files (user_name, file_name, file_path, file_size, file_type)
+        VALUES (#{userName}, #{fileName}, #{filePath}, #{fileSize}, #{fileType})
+    </insert>
+
+    <select id="findById" resultMap="UserFileResultMap">
+        SELECT file_id, user_name, file_name, file_path, file_size, file_type, upload_time
+        FROM user_files
+        WHERE file_id = #{fileId}
+    </select>
+
+    <select id="findByUserName" resultMap="UserFileResultMap">
+        SELECT file_id, user_name, file_name, file_path, file_size, file_type, upload_time
+        FROM user_files
+        WHERE user_name = #{userName}
+        ORDER BY upload_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM user_files WHERE user_name = #{userName}
+    </select>
+
+</mapper>

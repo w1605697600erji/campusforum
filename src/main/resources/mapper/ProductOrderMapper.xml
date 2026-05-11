@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.ProductOrderMapper">
+
+    <resultMap id="OrderResultMap" type="com.demo.entity.ProductOrder">
+        <id property="orderId" column="order_id"/>
+        <result property="orderNo" column="order_no"/>
+        <result property="productId" column="product_id"/>
+        <result property="sellerName" column="seller_name"/>
+        <result property="buyerName" column="buyer_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="productImage" column="product_image"/>
+        <result property="price" column="price"/>
+        <result property="status" column="status"/>
+        <result property="paymentTime" column="payment_time"/>
+        <result property="completeTime" column="complete_time"/>
+        <result property="cancelReason" column="cancel_reason"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.demo.entity.ProductOrder" useGeneratedKeys="true" keyProperty="orderId">
+        INSERT INTO product_order (order_no, product_id, seller_name, buyer_name, product_name, product_image, price, status)
+        VALUES (#{orderNo}, #{productId}, #{sellerName}, #{buyerName}, #{productName}, #{productImage}, #{price}, #{status})
+    </insert>
+
+    <select id="findByOrderNo" resultMap="OrderResultMap">
+        SELECT * FROM product_order WHERE order_no = #{orderNo}
+    </select>
+
+    <select id="findById" resultMap="OrderResultMap">
+        SELECT * FROM product_order WHERE order_id = #{orderId}
+    </select>
+
+    <select id="findByBuyerName" resultMap="OrderResultMap">
+        SELECT * FROM product_order WHERE buyer_name = #{buyerName} ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findBySellerName" resultMap="OrderResultMap">
+        SELECT * FROM product_order WHERE seller_name = #{sellerName} ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByBuyerName" resultType="int">
+        SELECT COUNT(*) FROM product_order WHERE buyer_name = #{buyerName}
+    </select>
+
+    <select id="countBySellerName" resultType="int">
+        SELECT COUNT(*) FROM product_order WHERE seller_name = #{sellerName}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE product_order SET status = #{status} WHERE order_id = #{orderId}
+    </update>
+
+</mapper>

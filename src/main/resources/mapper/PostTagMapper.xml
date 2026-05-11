@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.PostTagMapper">
+
+    <!-- 插入帖子-标签关联 -->
+    <insert id="insert">
+        INSERT INTO post_tag (tie_id, tag_id)
+        VALUES (#{tieId}, #{tagId})
+    </insert>
+
+    <!-- 删除帖子的所有标签关联 -->
+    <delete id="deleteByTieId">
+        DELETE FROM post_tag WHERE tie_id = #{tieId}
+    </delete>
+
+    <!-- 查询标签下的帖子ID列表（分页） -->
+    <select id="findTieIdsByTagId" resultType="int">
+        SELECT tie_id FROM post_tag WHERE tag_id = #{tagId} LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计标签下的帖子数 -->
+    <select id="countByTagId" resultType="int">
+        SELECT COUNT(*) FROM post_tag WHERE tag_id = #{tagId}
+    </select>
+
+</mapper>

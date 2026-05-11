@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.CampusEventMapper">
+
+    <resultMap id="CampusEventResultMap" type="com.demo.entity.CampusEvent">
+        <id property="eventId" column="event_id"/>
+        <result property="title" column="title"/>
+        <result property="content" column="content"/>
+        <result property="location" column="location"/>
+        <result property="eventTime" column="event_time"/>
+        <result property="organizer" column="organizer"/>
+        <result property="maxParticipants" column="max_participants"/>
+        <result property="currentParticipants" column="current_participants"/>
+        <result property="coverImage" column="cover_image"/>
+        <result property="userName" column="user_name"/>
+        <result property="createTime" column="create_time"/>
+        <result property="status" column="status"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.demo.entity.CampusEvent" useGeneratedKeys="true" keyProperty="eventId">
+        INSERT INTO campus_event (title, content, location, event_time, organizer, max_participants, cover_image, user_name, status)
+        VALUES (#{title}, #{content}, #{location}, #{eventTime}, #{organizer}, #{maxParticipants}, #{coverImage}, #{userName}, #{status})
+    </insert>
+
+    <select id="findById" resultMap="CampusEventResultMap">
+        SELECT * FROM campus_event WHERE event_id = #{eventId}
+    </select>
+
+    <select id="findAll" resultMap="CampusEventResultMap">
+        SELECT * FROM campus_event ORDER BY event_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findByStatus" resultMap="CampusEventResultMap">
+        SELECT * FROM campus_event WHERE status = #{status} ORDER BY event_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM campus_event
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM campus_event WHERE status = #{status}
+    </select>
+
+    <update id="update" parameterType="com.demo.entity.CampusEvent">
+        UPDATE campus_event
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="content != null">content = #{content},</if>
+            <if test="location != null">location = #{location},</if>
+            <if test="eventTime != null">event_time = #{eventTime},</if>
+            <if test="organizer != null">organizer = #{organizer},</if>
+            <if test="maxParticipants != null">max_participants = #{maxParticipants},</if>
+            <if test="coverImage != null">cover_image = #{coverImage},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE event_id = #{eventId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM campus_event WHERE event_id = #{eventId}
+    </delete>
+
+    <update id="incrementParticipants">
+        UPDATE campus_event SET current_participants = current_participants + 1 WHERE event_id = #{eventId}
+    </update>
+
+    <update id="decrementParticipants">
+        UPDATE campus_event SET current_participants = current_participants - 1 WHERE event_id = #{eventId} AND current_participants > 0
+    </update>
+
+</mapper>

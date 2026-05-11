@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.TagMapper">
+
+    <resultMap id="TagResultMap" type="com.demo.entity.Tag">
+        <id property="tagId" column="tag_id"/>
+        <result property="tagName" column="tag_name"/>
+        <result property="postCount" column="post_count"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+
+    <!-- 插入标签 -->
+    <insert id="insert" parameterType="com.demo.entity.Tag" useGeneratedKeys="true" keyProperty="tagId">
+        INSERT INTO tag (tag_name)
+        VALUES (#{tagName})
+    </insert>
+
+    <!-- 根据名称查找标签 -->
+    <select id="findByName" resultMap="TagResultMap">
+        SELECT * FROM tag WHERE tag_name = #{tagName}
+    </select>
+
+    <!-- 查询热门标签 -->
+    <select id="findPopular" resultMap="TagResultMap">
+        SELECT * FROM tag ORDER BY post_count DESC LIMIT #{limit}
+    </select>
+
+    <!-- 查询帖子的所有标签 -->
+    <select id="findByTieId" resultMap="TagResultMap">
+        SELECT t.* FROM tag t
+        INNER JOIN post_tag pt ON t.tag_id = pt.tag_id
+        WHERE pt.tie_id = #{tieId}
+    </select>
+
+    <!-- 帖子计数+1 -->
+    <update id="incrementPostCount">
+        UPDATE tag SET post_count = post_count + 1 WHERE tag_id = #{tagId}
+    </update>
+
+    <!-- 帖子计数-1 -->
+    <update id="decrementPostCount">
+        UPDATE tag SET post_count = post_count - 1 WHERE tag_id = #{tagId} AND post_count > 0
+    </update>
+
+</mapper>

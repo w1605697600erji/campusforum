@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.ProductMapper">
+
+    <resultMap id="ProductResultMap" type="com.demo.entity.SecondHandProduct">
+        <id property="productId" column="product_id"/>
+        <result property="userName" column="user_name"/>
+        <result property="productName" column="product_name"/>
+        <result property="productDescription" column="product_description"/>
+        <result property="productCondition" column="product_condition"/>
+        <result property="price" column="price"/>
+        <result property="originalPrice" column="original_price"/>
+        <result property="productImages" column="product_images"/>
+        <result property="category" column="category"/>
+        <result property="status" column="status"/>
+        <result property="viewCount" column="view_count"/>
+        <result property="wantCount" column="want_count"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.demo.entity.SecondHandProduct" useGeneratedKeys="true" keyProperty="productId">
+        INSERT INTO second_hand_product (user_name, product_name, product_description, product_condition, price, original_price, product_images, category, status)
+        VALUES (#{userName}, #{productName}, #{productDescription}, #{productCondition}, #{price}, #{originalPrice}, #{productImages}, #{category}, #{status})
+    </insert>
+
+    <select id="findById" resultMap="ProductResultMap">
+        SELECT * FROM second_hand_product WHERE product_id = #{productId}
+    </select>
+
+    <select id="findByStatus" resultMap="ProductResultMap">
+        SELECT * FROM second_hand_product WHERE status = #{status} ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findByCategory" resultMap="ProductResultMap">
+        SELECT * FROM second_hand_product WHERE category = #{category} AND status = 'on_sale' ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="findByUserName" resultMap="ProductResultMap">
+        SELECT * FROM second_hand_product WHERE user_name = #{userName} ORDER BY create_time DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countByStatus" resultType="int">
+        SELECT COUNT(*) FROM second_hand_product WHERE status = #{status}
+    </select>
+
+    <select id="countByCategory" resultType="int">
+        SELECT COUNT(*) FROM second_hand_product WHERE category = #{category} AND status = 'on_sale'
+    </select>
+
+    <select id="countByUserName" resultType="int">
+        SELECT COUNT(*) FROM second_hand_product WHERE user_name = #{userName}
+    </select>
+
+    <update id="update" parameterType="com.demo.entity.SecondHandProduct">
+        UPDATE second_hand_product
+        <set>
+            <if test="productName != null">product_name = #{productName},</if>
+            <if test="productDescription != null">product_description = #{productDescription},</if>
+            <if test="productCondition != null">product_condition = #{productCondition},</if>
+            <if test="price != null">price = #{price},</if>
+            <if test="originalPrice != null">original_price = #{originalPrice},</if>
+            <if test="productImages != null">product_images = #{productImages},</if>
+            <if test="category != null">category = #{category},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE product_id = #{productId}
+    </update>
+
+    <update id="updateStatus">
+        UPDATE second_hand_product SET status = #{status} WHERE product_id = #{productId}
+    </update>
+
+    <update id="incrementViewCount">
+        UPDATE second_hand_product SET view_count = view_count + 1 WHERE product_id = #{productId}
+    </update>
+
+    <update id="incrementWantCount">
+        UPDATE second_hand_product SET want_count = want_count + 1 WHERE product_id = #{productId}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM second_hand_product WHERE product_id = #{productId}
+    </delete>
+
+</mapper>

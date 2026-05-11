@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.demo.mapper.PrivateMessageMapper">
+
+    <resultMap id="PrivateMessageResultMap" type="com.demo.entity.PrivateMessage">
+        <id property="messageId" column="message_id"/>
+        <result property="senderName" column="sender_name"/>
+        <result property="receiverName" column="receiver_name"/>
+        <result property="messageContent" column="message_content"/>
+        <result property="messageType" column="message_type"/>
+        <result property="productId" column="product_id"/>
+        <result property="isRead" column="is_read"/>
+        <result property="sendTime" column="send_time"/>
+    </resultMap>
+
+    <!-- 发送私信 -->
+    <insert id="insert" parameterType="com.demo.entity.PrivateMessage" useGeneratedKeys="true" keyProperty="messageId">
+        INSERT INTO private_message (sender_name, receiver_name, message_content, message_type, product_id)
+        VALUES (#{senderName}, #{receiverName}, #{messageContent}, #{messageType}, #{productId})
+    </insert>
+
+    <!-- 获取两个用户之间的聊天记录 -->
+    <select id="findConversation" resultMap="PrivateMessageResultMap">
+        SELECT * FROM private_message
+        WHERE (sender_name = #{user1} AND receiver_name = #{user2})
+           OR (sender_name = #{user2} AND receiver_name = #{user1})
+        ORDER BY send_time ASC, message_id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 统计两个用户之间的消息总数 -->
+    <select id="countConversation" resultType="int">
+        SELECT COUNT(*) FROM private_message
+        WHERE (sender_name = #{user1} AND receiver_name = #{user2})
+           OR (sender_name = #{user2} AND receiver_name = #{user1})
+    </select>
+
+    <!-- 获取用户的会话列表（每个会话的最新一条消息） -->
+    <select id="findConversations" resultType="java.util.Map">
+        SELECT
+            pm.message_id AS messageId,
+            pm.sender_name AS senderName,
+            pm.receiver_name AS receiverName,
+            pm.message_content AS messageContent,
+            pm.message_type AS messageType,
+            pm.is_read AS isRead,
+            pm.send_time AS sendTime,
+            CASE
+                WHEN pm.sender_name = #{userName} THEN pm.receiver_name
+                ELSE pm.sender_name
+            END AS partnerName,
+            (
+                SELECT COUNT(*) FROM private_message unread
+                WHERE unread.is_read = 0
+                  AND unread.receiver_name = #{userName}
+                  AND (
+                    (unread.sender_name = CASE WHEN pm.sender_name = #{userName} THEN pm.receiver_name ELSE pm.sender_name END)
+                  )
+            ) AS unreadCount
+        FROM private_message pm
+        INNER JOIN (
+            SELECT MAX(message_id) AS max_id
+            FROM private_message
+            WHERE sender_name = #{userName} OR receiver_name = #{userName}
+            GROUP BY
+                CASE
+                    WHEN sender_name = #{userName} THEN receiver_name
+                    ELSE sender_name
+                END
+        ) latest ON pm.message_id = latest.max_id
+        ORDER BY pm.send_time DESC
+    </select>
+
+    <!-- 统计未读私信数 -->
+    <select id="countUnread" resultType="int">
+        SELECT COUNT(*) FROM private_message
+        WHERE receiver_name = #{receiverName} AND is_read = 0
+    </select>
+
+    <!-- 标记某用户发来的消息为已读 -->
+    <update id="markAsRead">
+        UPDATE private_message SET is_read = 1
+        WHERE sender_name = #{senderName} AND receiver_name = #{receiverName} AND is_read = 0
+    </update>
+
+</mapper>
